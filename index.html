@@ -865,6 +865,51 @@ cursor: pointer;
 touch-action: manipulation;
 }
 .btn-send:active { transform: scale(0.95); }
+.ai-settings {
+margin-top: 2px;
+border: 1px solid var(--border);
+border-radius: 14px;
+background: rgba(6, 8, 16, 0.55);
+padding: 0 12px;
+}
+.ai-settings summary {
+cursor: pointer;
+list-style: none;
+padding: 11px 0;
+font-size: 0.82rem;
+font-weight: 700;
+color: #dbe4ff;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.ai-settings summary::-webkit-details-marker { display: none; }
+.ai-badge {
+font-size: 0.72rem;
+font-weight: 700;
+padding: 3px 9px;
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.08);
+color: var(--muted);
+}
+.ai-badge.on {
+background: rgba(0, 230, 118, 0.18);
+color: var(--success);
+}
+.ai-body {
+display: flex;
+flex-direction: column;
+gap: 8px;
+padding-bottom: 12px;
+font-size: 0.78rem;
+color: var(--muted);
+line-height: 1.4;
+}
+.ai-body a { color: var(--accent); }
+.ai-row { display: flex; gap: 8px; }
+.ai-toggle { display: flex; align-items: center; gap: 8px; color: #dbe4ff; font-weight: 600; }
+.ai-toggle input { width: 18px; height: 18px; accent-color: #00e676; }
+.btn-send.thinking { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -923,6 +968,23 @@ touch-action: manipulation;
 <input type="text" class="text-cmd-input" id="textCmdInput" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ou tapez une commande : « style house », « tempo 120 »…" aria-label="Commande écrite" />
 <button type="submit" class="btn-send" id="btnTextCmd">Envoyer</button>
 </form>
+
+<details class="ai-settings" id="aiSettings">
+<summary><span>🤖 IA pour commandes avancées (Gemini)</span><span class="ai-badge" id="aiBadge">Inactive</span></summary>
+<div class="ai-body">
+<div>Avec une clé gratuite Google Gemini, le champ texte comprend des phrases libres, par exemple « fais monter la tension sur 8 mesures puis coupe tout sauf la basse ». La clé reste uniquement sur cet appareil.</div>
+<div>Clé gratuite : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></div>
+<div class="ai-row">
+<input type="password" class="text-cmd-input" id="aiKeyInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Collez votre clé API Gemini" aria-label="Clé API Gemini" />
+<button type="button" class="btn-send" id="btnAiSave">OK</button>
+</div>
+<div class="ai-row">
+<input type="text" class="text-cmd-input" id="aiModelInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Modèle" aria-label="Modèle Gemini" />
+<button type="button" class="btn-mini" id="btnAiForget">Effacer la clé</button>
+</div>
+<label class="ai-toggle"><input type="checkbox" id="aiEnabled" checked /> Utiliser l'IA pour le champ texte</label>
+</div>
+</details>
 
 <div class="chips-wrap" id="commandChips" aria-label="Exemples de commandes vocales">
 <button class="chip" data-cmd="plus vite">« plus vite »</button>
@@ -1939,24 +2001,273 @@ interpretFrenchCommand(cmd, new Set());
 });
 });
 
-// Commandes écrites (même interprète que la voix)
+// ============================================================
+// IA (Gemini) POUR COMMANDES AVANCÉES
+// ============================================================
+const AI_KEY_STORE = "voxstudio_gemini_key";
+const AI_MODEL_STORE = "voxstudio_gemini_model";
+const AI_ON_STORE = "voxstudio_ai_on";
+const AI_DEFAULT_MODEL = "gemini-flash-latest";
+const AI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const TRACKS = ["drums", "bass", "chords", "arp"];
+let aiTimers = [];
+
+function aiStore(key, value) {
+try {
+if (value === null) localStorage.removeItem(key);
+else localStorage.setItem(key, value);
+} catch (_) {}
+}
+function aiRead(key) {
+try { return localStorage.getItem(key); } catch (_) { return null; }
+}
+function aiKey() { return (aiRead(AI_KEY_STORE) || "").trim(); }
+function aiModel() { return (aiRead(AI_MODEL_STORE) || "").trim() || AI_DEFAULT_MODEL; }
+function aiActive() { return !!aiKey() && aiRead(AI_ON_STORE) !== "0"; }
+
+function renderAiSettings() {
+const badge = document.getElementById("aiBadge");
+const has = !!aiKey();
+badge.textContent = !has ? "Inactive" : aiActive() ? "Active" : "En pause";
+badge.classList.toggle("on", aiActive());
+document.getElementById("aiKeyInput").placeholder = has ? "Clé enregistrée sur cet appareil" : "Collez votre clé API Gemini";
+document.getElementById("aiModelInput").value = aiModel();
+document.getElementById("aiEnabled").checked = aiRead(AI_ON_STORE) !== "0";
+}
+
+document.getElementById("btnAiSave").addEventListener("click", () => {
+const keyInput = document.getElementById("aiKeyInput");
+const v = keyInput.value.trim();
+if (v) aiStore(AI_KEY_STORE, v);
+const model = document.getElementById("aiModelInput").value.trim();
+aiStore(AI_MODEL_STORE, model && model !== AI_DEFAULT_MODEL ? model : null);
+keyInput.value = "";
+renderAiSettings();
+showFeedback(aiKey() ? "✓ IA prête : tapez une commande libre dans le champ texte." : "Aucune clé enregistrée.", !aiKey());
+});
+document.getElementById("btnAiForget").addEventListener("click", () => {
+aiStore(AI_KEY_STORE, null);
+renderAiSettings();
+showFeedback("✓ Clé effacée de cet appareil.");
+});
+document.getElementById("aiEnabled").addEventListener("change", (e) => {
+aiStore(AI_ON_STORE, e.target.checked ? null : "0");
+renderAiSettings();
+});
+
+function aiStateSnapshot() {
+return {
+bpm: state.bpm,
+style: state.style,
+instrument: state.instrument,
+mode: state.mode,
+key: KEY_NAMES_FR[state.keyIndex],
+keyIndex: state.keyIndex,
+filter: state.filterPct,
+reverb: state.reverbPct,
+delay: state.delayPct,
+swing: state.swingPct,
+volumes: { ...state.volumes },
+muted: { ...state.muted }
+};
+}
+
+function aiPrompt(userText) {
+return `Tu pilotes un studio musical en direct (boucle de 4 mesures en 4/4). Transforme la demande de l'utilisateur en une liste d'actions JSON.
+
+État actuel : ${JSON.stringify(aiStateSnapshot())}
+
+Actions possibles (champ "type") :
+- "bpm" : value = tempo 68 à 165
+- "style" : value = "funk" | "house" | "hiphop" | "reggae" (change aussi tempo et swing par défaut)
+- "instrument" : value = "synth" | "organ" | "epiano" | "strings" | "guitar" | "brass"
+- "mode" : value = "minor" | "major"
+- "key" : value = 0 à 11 (0 Do, 2 Ré, 4 Mi, 5 Fa, 7 Sol, 9 La, 11 Si)
+- "volume" : track = "drums" | "bass" | "chords" | "arp", value = 0 à 100
+- "mute" : track = "drums" | "bass" | "chords" | "arp", value = true (coupée) ou false (active)
+- "filter" : value = 0 à 100 (0 très étouffé, 100 très brillant)
+- "reverb" : value = 0 à 100
+- "delay" : value = 0 à 100 (écho ping-pong)
+- "swing" : value = 0 à 100
+
+Chaque action peut avoir :
+- "at_bar" : nombre de mesures à attendre avant de l'appliquer (0 = tout de suite)
+- "over_bars" : pour bpm, volume, filter, reverb, delay, swing seulement, durée en mesures d'une transition progressive
+
+Conseils : « monter la tension » = ouvrir le filtre progressivement, accélérer un peu, ajouter de la réverbe ou du délai. « Un drop » = couper puis remettre la batterie et la basse. « Plus calme » = baisser le tempo, étouffer le filtre. Utilise au plus 30 actions.
+
+Réponds uniquement avec ce JSON : {"actions": [...], "message": "résumé très court en français de ce que tu fais"}
+
+Demande : ${userText}`;
+}
+
+async function aiCallModel(model, userText) {
+const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+const res = await fetch(url, {
+method: "POST",
+headers: { "Content-Type": "application/json", "x-goog-api-key": aiKey() },
+body: JSON.stringify({
+contents: [{ role: "user", parts: [{ text: aiPrompt(userText) }] }],
+generationConfig: { temperature: 0.3, responseMimeType: "application/json" }
+})
+});
+if (!res.ok) {
+const err = new Error(`HTTP ${res.status}`);
+err.status = res.status;
+throw err;
+}
+const data = await res.json();
+const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+const clean = text.replace(/^```(?:json)?\s*|\s*```$/g, "");
+return JSON.parse(clean);
+}
+
+async function aiInterpret(userText) {
+const models = [aiModel(), ...AI_FALLBACK_MODELS.filter((m) => m !== aiModel())];
+let lastErr = null;
+for (const model of models) {
+try {
+return await aiCallModel(model, userText);
+} catch (err) {
+lastErr = err;
+// Modèle introuvable : on essaie le suivant ; autre erreur : on arrête
+if (err.status !== 404) break;
+}
+}
+throw lastErr;
+}
+
+function clearAiTimers() {
+aiTimers.forEach((id) => { clearTimeout(id); clearInterval(id); });
+aiTimers = [];
+}
+
+function barMs() {
+return (4 * 60 / state.bpm) * 1000;
+}
+
+const AI_NUMERIC = {
+bpm: { get: () => state.bpm, set: (v) => setBpm(v) },
+filter: { get: () => state.filterPct, set: (v) => setFilterPct(v) },
+reverb: { get: () => state.reverbPct, set: (v) => setReverbPct(v) },
+delay: { get: () => state.delayPct, set: (v) => setDelayPct(v) },
+swing: { get: () => state.swingPct, set: (v) => setSwingPct(v) }
+};
+
+function applyAiAction(a) {
+const type = String(a.type || "");
+const track = TRACKS.includes(a.track) ? a.track : null;
+if (AI_NUMERIC[type]) {
+AI_NUMERIC[type].set(Number(a.value));
+} else if (type === "volume" && track) {
+setTrackVolume(track, Number(a.value));
+} else if (type === "mute" && track) {
+setTrackMute(track, a.value === true || a.value === "true");
+} else if (type === "style" && STYLES[a.value]) {
+setStyle(a.value);
+} else if (type === "instrument" && INST_META[a.value]) {
+setInstrument(a.value);
+} else if (type === "mode" && (a.value === "minor" || a.value === "major")) {
+setMode(a.value);
+} else if (type === "key" && Number.isFinite(Number(a.value))) {
+setKey(Number(a.value));
+}
+}
+
+function rampAiAction(a, bars) {
+const type = String(a.type || "");
+let getter, setter;
+if (AI_NUMERIC[type]) {
+getter = AI_NUMERIC[type].get;
+setter = AI_NUMERIC[type].set;
+} else if (type === "volume" && TRACKS.includes(a.track)) {
+getter = () => state.volumes[a.track];
+setter = (v) => setTrackVolume(a.track, v);
+} else {
+applyAiAction(a);
+return;
+}
+const from = getter();
+const to = Number(a.value);
+if (!Number.isFinite(to)) return;
+const total = bars * barMs();
+const t0 = performance.now();
+const id = setInterval(() => {
+const k = Math.min(1, (performance.now() - t0) / total);
+setter(from + (to - from) * k);
+if (k >= 1) clearInterval(id);
+}, 120);
+aiTimers.push(id);
+}
+
+function runAiActions(actions) {
+clearAiTimers();
+const list = (Array.isArray(actions) ? actions : []).slice(0, 30);
+let count = 0;
+list.forEach((a) => {
+if (!a || typeof a !== "object") return;
+const atBar = Math.max(0, Math.min(64, Number(a.at_bar) || 0));
+const overBars = Math.max(0, Math.min(64, Number(a.over_bars) || 0));
+const run = () => (overBars > 0 ? rampAiAction(a, overBars) : applyAiAction(a));
+count++;
+if (atBar > 0) aiTimers.push(setTimeout(run, atBar * barMs()));
+else run();
+});
+return count;
+}
+
+// Commandes écrites : IA si une clé est enregistrée, sinon le même interprète que la voix
+let aiBusy = false;
 document.getElementById("textCmdForm").addEventListener("submit", async (e) => {
 e.preventDefault();
 const input = document.getElementById("textCmdInput");
 const cmd = input.value.trim();
-if (!cmd) return;
+if (!cmd || aiBusy) return;
 if (!state.started) await startStudioAudio();
 const display = document.getElementById("transcriptDisplay");
 display.classList.remove("placeholder");
 display.textContent = `⌨️ « ${cmd} »`;
+input.value = "";
+// Une nouvelle commande annule la séquence IA en cours
+clearAiTimers();
+
+if (aiActive()) {
+const btn = document.getElementById("btnTextCmd");
+aiBusy = true;
+btn.classList.add("thinking");
+btn.textContent = "…";
+showFeedback("🤖 L'IA réfléchit…");
+try {
+const result = await aiInterpret(cmd);
+const n = runAiActions(result && result.actions);
+if (n > 0) {
+showFeedback(`🤖 ${String((result && result.message) || "Commande appliquée").slice(0, 160)}`);
+} else {
+showFeedback("🤖 L'IA n'a trouvé aucune action pour cette phrase.", true);
+}
+} catch (err) {
+Object.keys(lastActionTime).forEach((k) => delete lastActionTime[k]);
+const ok = interpretFrenchCommand(cmd, new Set());
+const why = err && err.status === 400 || err && err.status === 403 ? "clé refusée" : err && err.status === 429 ? "limite gratuite atteinte" : "IA injoignable";
+if (!ok) showFeedback(`IA indisponible (${why}) et commande non reconnue.`, true);
+else showFeedback(`${document.getElementById("cmdFeedback").textContent} (IA indisponible : ${why})`, true);
+} finally {
+aiBusy = false;
+btn.classList.remove("thinking");
+btn.textContent = "Envoyer";
+}
+return;
+}
+
 // Une commande écrite s'applique toujours, même répétée tout de suite
 Object.keys(lastActionTime).forEach((k) => delete lastActionTime[k]);
 const ok = interpretFrenchCommand(cmd, new Set());
 if (!ok) {
 showFeedback("Commande non reconnue. Essayez par exemple « plus vite », « mets les cordes » ou « tonalité en do ».", true);
 }
-input.value = "";
 });
+
+renderAiSettings();
 
 // ============================================================
 // FRENCH VOICE COMMAND PARSER (Natural & Debounced)
