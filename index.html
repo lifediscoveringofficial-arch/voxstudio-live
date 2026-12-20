@@ -757,6 +757,77 @@ font-size: 0.72rem;
 color: var(--muted);
 padding-top: 2px;
 }
+
+/* ===== Options ajoutées ===== */
+.btn-inst.active[data-inst="strings"] {
+border-color: #b388ff;
+background: rgba(179, 136, 255, 0.2);
+color: #fff;
+box-shadow: 0 0 18px rgba(179, 136, 255, 0.26);
+}
+.btn-inst.active[data-inst="guitar"] {
+border-color: #00e676;
+background: rgba(0, 230, 118, 0.2);
+color: #fff;
+box-shadow: 0 0 18px rgba(0, 230, 118, 0.26);
+}
+.btn-inst.active[data-inst="brass"] {
+border-color: #ff9100;
+background: rgba(255, 145, 0, 0.2);
+color: #fff;
+box-shadow: 0 0 18px rgba(255, 145, 0, 0.26);
+}
+.style-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 8px;
+}
+@media (max-width: 520px) {
+.style-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.btn-style {
+min-height: 54px;
+border-radius: 14px;
+border: 1.5px solid var(--border);
+background: var(--surface-strong);
+color: #dce4fb;
+font-weight: 700;
+font-size: 0.84rem;
+padding: 8px 6px;
+cursor: pointer;
+touch-action: manipulation;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 3px;
+transition: transform 0.1s, border-color 0.2s, background 0.2s;
+}
+.btn-style small {
+font-size: 0.68rem;
+color: var(--muted);
+font-weight: 600;
+}
+.btn-style:active { transform: scale(0.96); }
+.btn-style.active {
+border-color: var(--accent);
+background: rgba(255, 255, 255, 0.1);
+color: #fff;
+box-shadow: 0 0 16px rgba(255, 255, 255, 0.08);
+}
+.option-row {
+margin-top: 10px;
+background: rgba(6, 8, 16, 0.55);
+border: 1px solid var(--border);
+border-radius: 14px;
+padding: 10px 12px;
+}
+.key-row {
+margin-top: 10px;
+}
+.meter-arp { background: linear-gradient(90deg, #b388ff, #00e5ff); }
+input[type="range"].arp-range::-webkit-slider-thumb { background: #b388ff; }
+input[type="range"].delay-range::-webkit-slider-thumb { background: #00e676; }
 </style>
 </head>
 <body>
@@ -764,7 +835,7 @@ padding-top: 2px;
 <header class="header">
 <div class="brand">
 <h1><span class="brand-dot" id="brandDot"></span>VoxStudio Live</h1>
-<div class="brand-sub">Studio funk/disco continu • Contrôle vocal fr-FR</div>
+<div class="brand-sub" id="brandSub">Studio funk/disco continu • Contrôle vocal fr-FR</div>
 </div>
 <div class="status-pill" id="statusPill">
 <span class="live-dot"></span>
@@ -824,6 +895,18 @@ padding-top: 2px;
 <button class="chip" data-cmd="plus de réverbe">« plus de réverbe »</button>
 <button class="chip" data-cmd="change les accords en mineur">« accords en mineur »</button>
 <button class="chip" data-cmd="change les accords en majeur">« accords en majeur »</button>
+<button class="chip" data-cmd="style house">« style house »</button>
+<button class="chip" data-cmd="passe en hip hop">« passe en hip hop »</button>
+<button class="chip" data-cmd="groove reggae">« groove reggae »</button>
+<button class="chip" data-cmd="retour au funk">« retour au funk »</button>
+<button class="chip" data-cmd="mets les cordes">« mets les cordes »</button>
+<button class="chip" data-cmd="mets la guitare">« mets la guitare »</button>
+<button class="chip" data-cmd="passe aux cuivres">« passe aux cuivres »</button>
+<button class="chip" data-cmd="tonalité en do">« tonalité en do »</button>
+<button class="chip" data-cmd="monte d'un demi-ton">« monte d'un demi-ton »</button>
+<button class="chip" data-cmd="ajoute l'arpège">« ajoute l'arpège »</button>
+<button class="chip" data-cmd="plus de swing">« plus de swing »</button>
+<button class="chip" data-cmd="plus de délai">« plus de délai »</button>
 </div>
 </div>
 </section>
@@ -846,6 +929,39 @@ padding-top: 2px;
 <span class="emoji">✨</span>
 <span>Piano Élec.</span>
 </button>
+<button class="btn-inst" data-inst="strings">
+<span class="emoji">🎻</span>
+<span>Cordes</span>
+</button>
+<button class="btn-inst" data-inst="guitar">
+<span class="emoji">🎸</span>
+<span>Guitare Funk</span>
+</button>
+<button class="btn-inst" data-inst="brass">
+<span class="emoji">🎺</span>
+<span>Cuivres</span>
+</button>
+</div>
+</section>
+
+<!-- Style & Groove -->
+<section class="card">
+<div class="card-title">
+<span>Style & Groove</span>
+<span id="styleTitleLabel">Funk / Disco</span>
+</div>
+<div class="style-grid">
+<button class="btn-style active" data-style="funk"><span>🕺 Funk</span><small>Disco • 118</small></button>
+<button class="btn-style" data-style="house"><span>🏠 House</span><small>4/4 club • 124</small></button>
+<button class="btn-style" data-style="hiphop"><span>🎤 Hip-Hop</span><small>Boom bap • 90</small></button>
+<button class="btn-style" data-style="reggae"><span>🌴 Reggae</span><small>One drop • 76</small></button>
+</div>
+<div class="option-row">
+<div class="slider-meta">
+<span>Swing (groove décalé)</span>
+<span class="slider-val" id="valSwing">0%</span>
+</div>
+<input type="range" id="swingSlider" min="0" max="100" value="0" />
 </div>
 </section>
 
@@ -867,6 +983,14 @@ padding-top: 2px;
 <button class="btn-mode active" data-mode="minor">Mineur</button>
 <button class="btn-mode" data-mode="major">Majeur</button>
 </div>
+</div>
+<div class="tempo-box key-row">
+<button class="btn-step" id="btnKeyDown" aria-label="Tonalité plus basse">−</button>
+<div class="tempo-display">
+<div class="tempo-val" id="keyValue">La</div>
+<div class="tempo-label" id="keyLabel">Tonalité • La mineur</div>
+</div>
+<button class="btn-step" id="btnKeyUp" aria-label="Tonalité plus haute">+</button>
 </div>
 </section>
 
@@ -921,6 +1045,21 @@ padding-top: 2px;
 <div class="meter-bar"><div class="meter-fill meter-chords" id="meterChords"></div></div>
 </div>
 </div>
+
+<div class="track-row muted" id="rowArp">
+<button class="btn-track-toggle" data-track="arp">
+<span>🌀 Arpège</span>
+<small id="stateArp">COUPÉE</small>
+</button>
+<div class="track-slider-wrap">
+<div class="slider-meta">
+<span>Mélodie arpégée</span>
+<span class="slider-val" id="valVolArp">60%</span>
+</div>
+<input type="range" class="arp-range" id="volArp" min="0" max="100" value="60" />
+<div class="meter-bar"><div class="meter-fill meter-arp" id="meterArp"></div></div>
+</div>
+</div>
 </div>
 </section>
 
@@ -954,6 +1093,18 @@ padding-top: 2px;
 <button class="btn-mini" id="btnReverbSpace">Espace (72%)</button>
 </div>
 </div>
+
+<div class="fx-box">
+<div class="slider-meta">
+<span>Délai ping-pong</span>
+<span class="slider-val" id="valDelay">0%</span>
+</div>
+<input type="range" class="delay-range" id="delaySlider" min="0" max="100" value="0" />
+<div class="fx-quick">
+<button class="btn-mini" id="btnDelayOff">Sans (0%)</button>
+<button class="btn-mini" id="btnDelayOn">Écho (40%)</button>
+</div>
+</div>
 </div>
 </section>
 
@@ -968,19 +1119,25 @@ padding-top: 2px;
 const state = {
 started: false,
 bpm: 118,
-instrument: "synth", // synth | organ | epiano
+instrument: "synth", // synth | organ | epiano | strings | guitar | brass
 mode: "minor", // minor | major
+style: "funk", // funk | house | hiphop | reggae
+keyIndex: 9, // 0 = Do ... 9 = La ... 11 = Si
+swingPct: 0, // 0..100
+delayPct: 0, // 0..100
 filterPct: 76, // 0..100 (log mapped 160Hz..14000Hz)
 reverbPct: 24, // 0..100
 volumes: {
 drums: 85,
 bass: 82,
-chords: 75
+chords: 75,
+arp: 60
 },
 muted: {
 drums: false,
 bass: false,
-chords: false
+chords: false,
+arp: true
 },
 currentStep: 0,
 currentChordName: "Am7",
@@ -991,8 +1148,104 @@ listening: false
 const INST_META = {
 synth: { label: "Synthé Analog", color: "#00e5ff" },
 organ: { label: "Orgue Leslie", color: "#ffb703" },
-epiano: { label: "Piano Électrique", color: "#ff2d7f" }
+epiano: { label: "Piano Électrique", color: "#ff2d7f" },
+strings: { label: "Cordes", color: "#b388ff", pad: true },
+guitar: { label: "Guitare Funk", color: "#00e676" },
+brass: { label: "Cuivres", color: "#ff9100" }
 };
+
+// Styles de groove (motifs 16 pas). kick: 1 = coup, 2 = coup fantôme (mesures impaires)
+const STYLES = {
+funk: {
+label: "Funk / Disco", sub: "funk/disco", bpm: 118, swing: 0,
+kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0],
+snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+hat: [1, 0, 2, 0, 1, 0, 2, 1, 1, 0, 2, 0, 1, 0, 2, 1],
+bass: [1, 0, 2, 1, 0, 1, 2, 0, 1, 0, 3, 2, 0, 4, 2, 0],
+chordHits: { 0: "4n.", 6: "8n", 10: "8n.", 14: "8n" },
+arpEvery: 1
+},
+house: {
+label: "House", sub: "house", bpm: 124, swing: 0,
+kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+hat: [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1],
+bass: [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 3],
+chordHits: { 2: "16n", 6: "16n", 10: "8n", 14: "16n" },
+arpEvery: 1
+},
+hiphop: {
+label: "Hip-Hop", sub: "hip-hop", bpm: 90, swing: 35,
+kick: [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0],
+snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+hat: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1],
+bass: [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 0],
+chordHits: { 0: "2n", 10: "4n" },
+arpEvery: 2
+},
+reggae: {
+label: "Reggae", sub: "reggae", bpm: 76, swing: 20,
+kick: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+snare: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+hat: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0],
+bass: [1, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 4, 0],
+chordHits: { 4: "16n", 12: "16n" },
+arpEvery: 2
+}
+};
+
+// Tonalités (noms français) et transposition depuis La
+const KEY_NAMES_FR = ["Do", "Do#", "Ré", "Mi♭", "Mi", "Fa", "Fa#", "Sol", "La♭", "La", "Si♭", "Si"];
+const CHORD_ROOTS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+const SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+function noteToMidi(note) {
+const m = /^([A-G])([#b]?)(-?\d)$/.exec(note);
+if (!m) return 57;
+let pc = LETTER_PC[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+return (parseInt(m[3], 10) + 1) * 12 + pc;
+}
+
+function midiToNote(midi) {
+const pc = ((midi % 12) + 12) % 12;
+const oct = Math.floor(midi / 12) - 1;
+return SHARP_NAMES[pc] + oct;
+}
+
+function transposeNote(note, semis) {
+return midiToNote(noteToMidi(note) + semis);
+}
+
+function transposeChordName(name, semis) {
+const m = /^([A-G])([#b]?)(.*)$/.exec(name);
+if (!m) return name;
+const pc = LETTER_PC[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+return CHORD_ROOTS[(((pc + semis) % 12) + 12) % 12] + m[3];
+}
+
+function keyShift() {
+return ((state.keyIndex - 9 + 18) % 12) - 6;
+}
+
+const progressionCache = {};
+function getProgression() {
+const shift = keyShift();
+const cacheKey = state.mode + "_" + shift;
+if (!progressionCache[cacheKey]) {
+progressionCache[cacheKey] = PROGRESSIONS[state.mode].map((bar) => ({
+name: transposeChordName(bar.name, shift),
+chords: bar.chords.map((n) => transposeNote(n, shift)),
+roots: bar.roots.map((n) => transposeNote(n, shift)),
+arp: bar.chords.map((n) => transposeNote(n, shift + 12))
+}));
+}
+return progressionCache[cacheKey];
+}
+
+function keyLabelText() {
+return `${KEY_NAMES_FR[state.keyIndex]} ${state.mode === "minor" ? "mineur" : "majeur"}`;
+}
 
 // Musical progressions (4 bars each)
 const PROGRESSIONS = {
@@ -1010,28 +1263,16 @@ major: [
 ]
 };
 
-// 16-step funk/disco patterns
-const KICK_STEPS = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0];
-const SNARE_STEPS = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0];
-const HAT_STEPS = [1, 0, 2, 0, 1, 0, 2, 1, 1, 0, 2, 0, 1, 0, 2, 1]; // 1 closed, 2 open
-// Bass steps: 0=rest, 1=root low, 2=octave, 3=fifth/passing, 4=syncopated approach
-const BASS_PATTERN = [1, 0, 2, 1, 0, 1, 2, 0, 1, 0, 3, 2, 0, 4, 2, 0];
-// Chord comping hits (step: duration)
-const CHORD_HITS = {
-0: "4n.",
-6: "8n",
-10: "8n.",
-14: "8n"
-};
+// Motifs : voir STYLES (hat 1 = fermé, 2 = ouvert ; basse 1 = fondamentale, 2 = octave, 3 = quinte/passage, 4 = approche)
 
 // ============================================================
 // AUDIO ENGINE (Tone.js)
 // ============================================================
 let engineReady = false;
-let masterFilter, masterReverb, masterLimiter, masterGain, masterFFT;
-let drumBus, bassBus, chordBus;
-let drumMeter, bassMeter, chordMeter;
-let kickSynth, snareSynth, closedHat, openHat, bassSynth;
+let masterFilter, masterDelay, masterReverb, masterLimiter, masterGain, masterFFT;
+let drumBus, bassBus, chordBus, arpBus;
+let drumMeter, bassMeter, chordMeter, arpMeter;
+let kickSynth, snareSynth, closedHat, openHat, bassSynth, arpSynth;
 let instNodes = {};
 let loopScheduled = false;
 
@@ -1065,24 +1306,33 @@ preDelay: 0.02,
 wet: state.reverbPct / 100
 });
 
+masterDelay = new Tone.PingPongDelay({
+delayTime: "8n.",
+feedback: 0.32,
+wet: state.delayPct / 100
+});
+
 masterLimiter = new Tone.Limiter(-1.2);
 masterGain = new Tone.Gain(0.95);
 masterFFT = new Tone.FFT(64);
 
-masterFilter.chain(masterReverb, masterLimiter, masterGain, masterFFT, Tone.Destination);
+masterFilter.chain(masterDelay, masterReverb, masterLimiter, masterGain, masterFFT, Tone.Destination);
 
 // Track buses + meters
 drumBus = new Tone.Channel({ volume: -2, mute: state.muted.drums }).connect(masterFilter);
 bassBus = new Tone.Channel({ volume: -3, mute: state.muted.bass }).connect(masterFilter);
 chordBus = new Tone.Channel({ volume: -5, mute: state.muted.chords }).connect(masterFilter);
+arpBus = new Tone.Channel({ volume: -8, mute: state.muted.arp }).connect(masterFilter);
 
 drumMeter = new Tone.Meter({ smoothing: 0.78 });
 bassMeter = new Tone.Meter({ smoothing: 0.8 });
 chordMeter = new Tone.Meter({ smoothing: 0.82 });
+arpMeter = new Tone.Meter({ smoothing: 0.8 });
 
 drumBus.connect(drumMeter);
 bassBus.connect(bassMeter);
 chordBus.connect(chordMeter);
+arpBus.connect(arpMeter);
 
 // Drums
 kickSynth = new Tone.MembraneSynth({
@@ -1167,6 +1417,49 @@ modulationEnvelope: { attack: 0.005, decay: 0.22, sustain: 0.08, release: 0.35 }
 epianoPoly.volume.value = -5;
 instNodes.epiano = { poly: epianoPoly, gain: epianoGain };
 
+// 4) Cordes (nappe lente)
+const stringsGain = new Tone.Gain(0).connect(chordBus);
+const stringsFilter = new Tone.Filter({ frequency: 2600, type: "lowpass", rolloff: -12 }).connect(stringsGain);
+const stringsChorus = new Tone.Chorus({ frequency: 0.8, delayTime: 4, depth: 0.6, wet: 0.5 }).start().connect(stringsFilter);
+const stringsPoly = new Tone.PolySynth(Tone.Synth, {
+maxPolyphony: 8,
+oscillator: { type: "fatsawtooth", count: 4, spread: 36 },
+envelope: { attack: 0.32, decay: 0.4, sustain: 0.85, release: 1.1 }
+}).connect(stringsChorus);
+stringsPoly.volume.value = -13;
+instNodes.strings = { poly: stringsPoly, gain: stringsGain };
+
+// 5) Guitare Funk (wah)
+const guitarGain = new Tone.Gain(0).connect(chordBus);
+const guitarWah = new Tone.AutoWah({ baseFrequency: 320, octaves: 5, sensitivity: -32, Q: 3.2, wet: 0.85 }).connect(guitarGain);
+const guitarPoly = new Tone.PolySynth(Tone.Synth, {
+maxPolyphony: 8,
+oscillator: { type: "square" },
+envelope: { attack: 0.002, decay: 0.16, sustain: 0.04, release: 0.08 }
+}).connect(guitarWah);
+guitarPoly.volume.value = -14;
+instNodes.guitar = { poly: guitarPoly, gain: guitarGain };
+
+// 6) Cuivres (section brass)
+const brassGain = new Tone.Gain(0).connect(chordBus);
+const brassPoly = new Tone.PolySynth(Tone.MonoSynth, {
+maxPolyphony: 8,
+oscillator: { type: "sawtooth" },
+filter: { Q: 1.2, type: "lowpass", rolloff: -24 },
+envelope: { attack: 0.035, decay: 0.2, sustain: 0.65, release: 0.22 },
+filterEnvelope: { attack: 0.04, decay: 0.24, sustain: 0.5, release: 0.25, baseFrequency: 420, octaves: 3 }
+}).connect(brassGain);
+brassPoly.volume.value = -12;
+instNodes.brass = { poly: brassPoly, gain: brassGain };
+
+// Piste Arpège
+const arpFilter = new Tone.Filter({ frequency: 3200, type: "lowpass", rolloff: -12 }).connect(arpBus);
+arpSynth = new Tone.Synth({
+oscillator: { type: "triangle" },
+envelope: { attack: 0.003, decay: 0.14, sustain: 0.08, release: 0.12 }
+}).connect(arpFilter);
+arpSynth.volume.value = -6;
+
 // Apply initial volumes & BPM
 applyAllAudioParams();
 engineReady = true;
@@ -1177,6 +1470,9 @@ if (!engineReady) return;
 Tone.Transport.bpm.rampTo(state.bpm, 0.08);
 masterFilter.frequency.rampTo(pctToFilterHz(state.filterPct), 0.12);
 masterReverb.wet.rampTo(state.reverbPct / 100, 0.12);
+masterDelay.wet.rampTo(state.delayPct / 100, 0.12);
+Tone.Transport.swingSubdivision = "16n";
+Tone.Transport.swing = (state.swingPct / 100) * 0.7;
 
 const drumDb = pctToDb(state.volumes.drums) - 2;
 const bassDb = pctToDb(state.volumes.bass) - 2;
@@ -1184,10 +1480,13 @@ const chordDb = pctToDb(state.volumes.chords) - 4;
 drumBus.volume.rampTo(isFinite(drumDb) ? drumDb : -80, 0.08);
 bassBus.volume.rampTo(isFinite(bassDb) ? bassDb : -80, 0.08);
 chordBus.volume.rampTo(isFinite(chordDb) ? chordDb : -80, 0.08);
+const arpDb = pctToDb(state.volumes.arp) - 8;
+arpBus.volume.rampTo(isFinite(arpDb) ? arpDb : -80, 0.08);
 
 drumBus.mute = state.muted.drums || state.volumes.drums === 0;
 bassBus.mute = state.muted.bass || state.volumes.bass === 0;
 chordBus.mute = state.muted.chords || state.volumes.chords === 0;
+arpBus.mute = state.muted.arp || state.volumes.arp === 0;
 
 Object.keys(instNodes).forEach((key) => {
 instNodes[key].gain.gain.rampTo(key === state.instrument ? 1 : 0, 0.09);
@@ -1203,29 +1502,30 @@ const step64 = state.currentStep;
 const bar = Math.floor(step64 / 16) % 4;
 const step16 = step64 % 16;
 
-const prog = PROGRESSIONS[state.mode];
+const prog = getProgression();
+const style = STYLES[state.style];
 const barData = prog[bar];
 state.currentChordName = barData.name;
 state.lastChordNotes = barData.chords;
 
 // Drums
-if (KICK_STEPS[step16]) {
-const ghost = step16 === 14;
+if (style.kick[step16]) {
+const ghost = style.kick[step16] === 2;
 if (!ghost || bar % 2 === 1) {
 kickSynth.triggerAttackRelease("C1", "8n", time, ghost ? 0.55 : 0.96);
 }
 }
-if (SNARE_STEPS[step16]) {
+if (style.snare[step16]) {
 snareSynth.triggerAttackRelease("16n", time, 0.85);
 }
-if (HAT_STEPS[step16] === 1) {
+if (style.hat[step16] === 1) {
 closedHat.triggerAttackRelease("32n", time, step16 % 4 === 0 ? 0.65 : 0.42);
-} else if (HAT_STEPS[step16] === 2) {
+} else if (style.hat[step16] === 2) {
 openHat.triggerAttackRelease("16n", time, 0.62);
 }
 
 // Funk / Disco Bass
-const bassStep = BASS_PATTERN[step16];
+const bassStep = style.bass[step16];
 if (bassStep > 0) {
 const note =
 bassStep === 1 ? barData.roots[0] :
@@ -1238,11 +1538,24 @@ bassSynth.triggerAttackRelease(note, dur, time, vel);
 }
 
 // Main chord instrument
-if (CHORD_HITS[step16]) {
 const activePoly = instNodes[state.instrument].poly;
-const dur = CHORD_HITS[step16];
-const vel = step16 === 0 ? 0.75 : 0.58;
+if (INST_META[state.instrument].pad) {
+// Nappe : un accord tenu par mesure
+if (step16 === 0) {
+activePoly.triggerAttackRelease(barData.chords, "1m", time, 0.62);
+}
+} else if (style.chordHits[step16]) {
+const dur = style.chordHits[step16];
+const firstHit = Number(Object.keys(style.chordHits)[0]);
+const vel = step16 === firstHit ? 0.75 : 0.58;
 activePoly.triggerAttackRelease(barData.chords, dur, time, vel);
+}
+
+// Arpège
+if (!state.muted.arp && step16 % style.arpEvery === 0) {
+const seq = [0, 1, 2, 3, 2, 1, 3, 0];
+const idx = Math.floor(step16 / style.arpEvery) % seq.length;
+arpSynth.triggerAttackRelease(barData.arp[seq[idx]], "16n", time, step16 % 4 === 0 ? 0.7 : 0.5);
 }
 
 // UI Beat highlight synchronized with audio clock
@@ -1258,6 +1571,8 @@ async function startStudioAudio() {
 await Tone.start();
 buildAudioEngine();
 scheduleGroove();
+Tone.Transport.swingSubdivision = "16n";
+Tone.Transport.swing = (state.swingPct / 100) * 0.7;
 
 if (Tone.Transport.state !== "started") {
 Tone.Transport.bpm.value = state.bpm;
@@ -1291,18 +1606,59 @@ instNodes[key].gain.gain.rampTo(key === inst ? 1 : 0, 0.08);
 });
 // Trigger seamless sustain hit on new instrument if changing mid-playback
 if (state.started && prev !== inst && !state.muted.chords) {
-instNodes[inst].poly.triggerAttackRelease(state.lastChordNotes, "4n", undefined, 0.65);
+instNodes[inst].poly.triggerAttackRelease(state.lastChordNotes, INST_META[inst].pad ? "2n" : "4n", undefined, 0.65);
 }
 }
 renderUI();
 }
 
+function refreshChordName() {
+const bar = Math.floor(state.currentStep / 16) % 4;
+const barData = getProgression()[bar];
+state.currentChordName = barData.name;
+state.lastChordNotes = barData.chords;
+}
+
 function setMode(mode) {
 if (mode !== "minor" && mode !== "major") return;
 state.mode = mode;
-const bar = Math.floor(state.currentStep / 16) % 4;
-state.currentChordName = PROGRESSIONS[mode][bar].name;
+refreshChordName();
 renderUI();
+}
+
+function setKey(index) {
+state.keyIndex = ((Math.round(index) % 12) + 12) % 12;
+refreshChordName();
+renderUI();
+}
+
+function shiftKey(semis) {
+setKey(state.keyIndex + semis);
+}
+
+function setSwingPct(pct) {
+state.swingPct = Math.max(0, Math.min(100, Math.round(pct)));
+if (engineReady) {
+Tone.Transport.swingSubdivision = "16n";
+Tone.Transport.swing = (state.swingPct / 100) * 0.7;
+}
+renderUI();
+}
+
+function setDelayPct(pct) {
+state.delayPct = Math.max(0, Math.min(100, Math.round(pct)));
+if (engineReady) {
+masterDelay.wet.rampTo(state.delayPct / 100, 0.15);
+}
+renderUI();
+}
+
+function setStyle(styleKey) {
+const st = STYLES[styleKey];
+if (!st) return;
+state.style = styleKey;
+setSwingPct(st.swing);
+setBpm(st.bpm);
 }
 
 function setFilterPct(pct) {
@@ -1398,11 +1754,28 @@ btn.classList.toggle("active", btn.dataset.mode === state.mode);
 const modeTxt = state.mode === "minor" ? "Mineur" : "Majeur";
 document.getElementById("vizChordLabel").textContent = `${state.currentChordName} • ${modeTxt}`;
 
+// Tonalité
+document.getElementById("keyValue").textContent = KEY_NAMES_FR[state.keyIndex];
+document.getElementById("keyLabel").textContent = `Tonalité • ${keyLabelText()}`;
+
+// Style & swing
+const st = STYLES[state.style];
+document.querySelectorAll(".btn-style").forEach((btn) => {
+btn.classList.toggle("active", btn.dataset.style === state.style);
+});
+document.getElementById("styleTitleLabel").textContent = st.label;
+document.getElementById("brandSub").textContent = `Studio ${st.sub} continu • Contrôle vocal fr-FR`;
+document.getElementById("swingSlider").value = state.swingPct;
+document.getElementById("valSwing").textContent = `${state.swingPct}%`;
+document.getElementById("delaySlider").value = state.delayPct;
+document.getElementById("valDelay").textContent = `${state.delayPct}%`;
+
 // Tracks
 const trackMap = [
 ["drums", "rowDrums", "stateDrums", "volDrums", "valVolDrums"],
 ["bass", "rowBass", "stateBass", "volBass", "valVolBass"],
-["chords","rowChords","stateChords","volChords","valVolChords"]
+["chords","rowChords","stateChords","volChords","valVolChords"],
+["arp", "rowArp", "stateArp", "volArp", "valVolArp"]
 ];
 trackMap.forEach(([key, rowId, stateId, sliderId, valId]) => {
 const muted = state.muted[key] || state.volumes[key] === 0;
@@ -1453,7 +1826,7 @@ document.querySelectorAll(".btn-track-toggle").forEach((btn) => {
 btn.addEventListener("click", () => {
 const t = btn.dataset.track;
 toggleTrackMute(t);
-const labels = { drums: "Batterie", bass: "Basse", chords: "Accords" };
+const labels = { drums: "Batterie", bass: "Basse", chords: "Accords", arp: "Arpège" };
 showFeedback(`✓ ${labels[t]} → ${state.muted[t] ? "Coupée" : "Active"}`);
 });
 });
@@ -1461,6 +1834,36 @@ showFeedback(`✓ ${labels[t]} → ${state.muted[t] ? "Coupée" : "Active"}`);
 document.getElementById("volDrums").addEventListener("input", (e) => setTrackVolume("drums", Number(e.target.value)));
 document.getElementById("volBass").addEventListener("input", (e) => setTrackVolume("bass", Number(e.target.value)));
 document.getElementById("volChords").addEventListener("input", (e) => setTrackVolume("chords", Number(e.target.value)));
+document.getElementById("volArp").addEventListener("input", (e) => setTrackVolume("arp", Number(e.target.value)));
+
+document.querySelectorAll(".btn-style").forEach((btn) => {
+btn.addEventListener("click", async () => {
+if (!state.started) await startStudioAudio();
+setStyle(btn.dataset.style);
+showFeedback(`✓ Style → ${STYLES[state.style].label} (${state.bpm} BPM)`);
+});
+});
+
+document.getElementById("swingSlider").addEventListener("input", (e) => setSwingPct(Number(e.target.value)));
+
+document.getElementById("btnKeyUp").addEventListener("click", () => {
+shiftKey(1);
+showFeedback(`✓ Tonalité → ${keyLabelText()}`);
+});
+document.getElementById("btnKeyDown").addEventListener("click", () => {
+shiftKey(-1);
+showFeedback(`✓ Tonalité → ${keyLabelText()}`);
+});
+
+document.getElementById("delaySlider").addEventListener("input", (e) => setDelayPct(Number(e.target.value)));
+document.getElementById("btnDelayOff").addEventListener("click", () => {
+setDelayPct(0);
+showFeedback("✓ Délai coupé (0%)");
+});
+document.getElementById("btnDelayOn").addEventListener("click", () => {
+setDelayPct(40);
+showFeedback("✓ Délai ping-pong (40%)");
+});
 
 document.getElementById("filterSlider").addEventListener("input", (e) => setFilterPct(Number(e.target.value)));
 document.getElementById("btnFilterDark").addEventListener("click", () => {
@@ -1551,7 +1954,25 @@ matched = true;
 }
 
 // 3. Instruments
-if (/\b(orgue|leslie|hammond)\b/.test(t)) {
+if (/\b(cordes?|violons?|strings|nappe)\b/.test(t)) {
+if (canRun("inst_strings", 900, firedSet)) {
+setInstrument("strings");
+showFeedback("✓ Instrument → Cordes");
+matched = true;
+}
+} else if (/\b(guitare|guitar|gratte|wah)\b/.test(t)) {
+if (canRun("inst_guitar", 900, firedSet)) {
+setInstrument("guitar");
+showFeedback("✓ Instrument → Guitare Funk");
+matched = true;
+}
+} else if (/\b(cuivres?|trompettes?|brass|saxo|saxophone|trombone)\b/.test(t)) {
+if (canRun("inst_brass", 900, firedSet)) {
+setInstrument("brass");
+showFeedback("✓ Instrument → Cuivres");
+matched = true;
+}
+} else if (/\b(orgue|leslie|hammond)\b/.test(t)) {
 if (canRun("inst_organ", 900, firedSet)) {
 setInstrument("organ");
 showFeedback("✓ Instrument → Orgue Leslie");
@@ -1575,7 +1996,8 @@ matched = true;
 const trackDefs = [
 { key: "drums", label: "Batterie", re: /\b(batterie|rythme|percussions?|kick|drums?)\b/ },
 { key: "bass", label: "Basse", re: /\b(basse|bass)\b/ },
-{ key: "chords",label: "Accords", re: /\b(accords?|clavier|melodie|chords?)\b/ }
+{ key: "chords",label: "Accords", re: /\b(accords?|clavier|melodie|chords?)\b/ },
+{ key: "arp", label: "Piste arpège", re: /\b(arpege|arpeges|arpeggio|arpegiateur|arp)\b/ }
 ];
 
 const muteVerb = /\b(coupe|couper|enleve|enlever|stop|stoppe|arrete|arreter|desactive|mute|sans|retire|eteins)\b/;
@@ -1671,6 +2093,119 @@ setReverbPct(state.reverbPct + 24);
 showFeedback(`✓ Plus de réverbe → ${state.reverbPct}%`);
 matched = true;
 }
+}
+}
+
+// 8. Style de groove
+if (/\b(house|techno|club)\b/.test(t)) {
+if (canRun("style_house", 1200, firedSet)) {
+setStyle("house");
+showFeedback(`✓ Style → House (${state.bpm} BPM)`);
+matched = true;
+}
+} else if (/\b(hip hop|hiphop|rap|boom bap)\b/.test(t)) {
+if (canRun("style_hiphop", 1200, firedSet)) {
+setStyle("hiphop");
+showFeedback(`✓ Style → Hip-Hop (${state.bpm} BPM)`);
+matched = true;
+}
+} else if (/\b(reggae|dub|one drop)\b/.test(t)) {
+if (canRun("style_reggae", 1200, firedSet)) {
+setStyle("reggae");
+showFeedback(`✓ Style → Reggae (${state.bpm} BPM)`);
+matched = true;
+}
+} else if (/\b(funk|funky|disco)\b/.test(t) && !/\bguitare\b/.test(t)) {
+if (canRun("style_funk", 1200, firedSet)) {
+setStyle("funk");
+showFeedback(`✓ Style → Funk / Disco (${state.bpm} BPM)`);
+matched = true;
+}
+}
+
+// 9. Swing
+if (/\bswing\b/.test(t)) {
+if (/\b(sans|coupe|enleve|zero|stop|arrete|droit)\b/.test(t)) {
+if (canRun("swing_off", 1000, firedSet)) {
+setSwingPct(0);
+showFeedback("✓ Swing coupé (0%)");
+matched = true;
+}
+} else if (/\b(moins|baisse|diminue|reduis)\b/.test(t)) {
+if (canRun("swing_down", 1100, firedSet)) {
+setSwingPct(state.swingPct - 20);
+showFeedback(`✓ Swing → ${state.swingPct}%`);
+matched = true;
+}
+} else if (/\b(beaucoup|a fond|max|enorme)\b/.test(t)) {
+if (canRun("swing_high", 1100, firedSet)) {
+setSwingPct(70);
+showFeedback("✓ Swing max → 70%");
+matched = true;
+}
+} else if (canRun("swing_up", 1100, firedSet)) {
+setSwingPct(state.swingPct + 20);
+showFeedback(`✓ Plus de swing → ${state.swingPct}%`);
+matched = true;
+}
+}
+
+// 10. Délai ping-pong
+if (/\b(delai|delay|ping pong)\b/.test(t)) {
+if (/\b(sans|coupe|enleve|zero|stop|arrete)\b/.test(t)) {
+if (canRun("delay_off", 1000, firedSet)) {
+setDelayPct(0);
+showFeedback("✓ Délai coupé (0%)");
+matched = true;
+}
+} else if (/\b(moins|baisse|diminue|reduis)\b/.test(t)) {
+if (canRun("delay_down", 1100, firedSet)) {
+setDelayPct(state.delayPct - 20);
+showFeedback(`✓ Délai → ${state.delayPct}%`);
+matched = true;
+}
+} else if (canRun("delay_up", 1100, firedSet)) {
+setDelayPct(Math.max(state.delayPct + 20, 30));
+showFeedback(`✓ Plus de délai → ${state.delayPct}%`);
+matched = true;
+}
+}
+
+// 11. Tonalité
+const keyMatch = t.match(/\b(?:tonalite|tonalite en|tonalite de|en|ton de)\s+(do|re|mi|fa|sol|la|si)\b(?:\s+(diese|bemol))?/);
+if (keyMatch) {
+const base = { do: 0, re: 2, mi: 4, fa: 5, sol: 7, la: 9, si: 11 }[keyMatch[1]];
+const acc = keyMatch[2] === "diese" ? 1 : keyMatch[2] === "bemol" ? -1 : 0;
+const idx = (base + acc + 12) % 12;
+if (canRun("key_" + idx, 1200, firedSet)) {
+setKey(idx);
+showFeedback(`✓ Tonalité → ${keyLabelText()}`);
+matched = true;
+}
+}
+if (/\b(monte|augmente|hausse|remonte)\b.*\bdemi ton\b/.test(t)) {
+if (canRun("key_up1", 1200, firedSet)) {
+shiftKey(1);
+showFeedback(`✓ +½ ton → ${keyLabelText()}`);
+matched = true;
+}
+} else if (/\b(descends|descend|baisse|diminue)\b.*\bdemi ton\b/.test(t)) {
+if (canRun("key_down1", 1200, firedSet)) {
+shiftKey(-1);
+showFeedback(`✓ −½ ton → ${keyLabelText()}`);
+matched = true;
+}
+} else if (/\b(monte|augmente|hausse|remonte)\b.*\bun ton\b/.test(t) || /\b(monte|augmente|hausse) la tonalite\b/.test(t)) {
+if (canRun("key_up2", 1200, firedSet)) {
+shiftKey(2);
+showFeedback(`✓ +1 ton → ${keyLabelText()}`);
+matched = true;
+}
+} else if (/\b(descends|descend|baisse|diminue)\b.*\bun ton\b/.test(t) || /\b(descends|baisse|diminue) la tonalite\b/.test(t)) {
+if (canRun("key_down2", 1200, firedSet)) {
+shiftKey(-2);
+showFeedback(`✓ −1 ton → ${keyLabelText()}`);
+matched = true;
 }
 }
 
@@ -1839,6 +2374,7 @@ let phase = 0;
 let bassEnergySmooth = 0;
 let chordEnergySmooth = 0;
 let drumEnergySmooth = 0;
+let arpEnergySmooth = 0;
 
 function resizeCanvas() {
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1872,12 +2408,14 @@ requestAnimationFrame(drawVisualizer);
 let drumLvl = 0;
 let bassLvl = 0;
 let chordLvl = 0;
+let arpLvl = 0;
 let fftVals = null;
 
 if (engineReady && state.started) {
 drumLvl = dbToLevel(drumMeter.getValue());
 bassLvl = dbToLevel(bassMeter.getValue());
-chordLvl = dbToLevel(chordMeter.getValue());
+chordLvl = Math.max(dbToLevel(chordMeter.getValue()), dbToLevel(arpMeter.getValue()) * 0.8);
+arpLvl = dbToLevel(arpMeter.getValue());
 fftVals = masterFFT.getValue();
 } else {
 // Subtle idle breathing wave
@@ -1895,6 +2433,8 @@ phase += 0.03 + bassEnergySmooth * 0.04;
 document.getElementById("meterDrums").style.width = `${Math.round(drumEnergySmooth * 100)}%`;
 document.getElementById("meterBass").style.width = `${Math.round(bassEnergySmooth * 100)}%`;
 document.getElementById("meterChords").style.width = `${Math.round(chordEnergySmooth * 100)}%`;
+arpEnergySmooth = arpEnergySmooth * 0.8 + arpLvl * 0.2;
+document.getElementById("meterArp").style.width = `${Math.round(arpEnergySmooth * 100)}%`;
 
 const accent = INST_META[state.instrument].color;
 
