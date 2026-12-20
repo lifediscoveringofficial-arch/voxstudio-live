@@ -828,6 +828,43 @@ margin-top: 10px;
 .meter-arp { background: linear-gradient(90deg, #b388ff, #00e5ff); }
 input[type="range"].arp-range::-webkit-slider-thumb { background: #b388ff; }
 input[type="range"].delay-range::-webkit-slider-thumb { background: #00e676; }
+.text-cmd-form {
+display: flex;
+gap: 8px;
+}
+.text-cmd-input {
+flex: 1;
+min-width: 0;
+min-height: 50px;
+border-radius: 14px;
+border: 1.5px solid rgba(255, 255, 255, 0.14);
+background: rgba(5, 7, 14, 0.78);
+color: #fff;
+font-family: var(--font);
+font-size: 16px;
+padding: 0 14px;
+outline: none;
+transition: border-color 0.2s, box-shadow 0.2s;
+}
+.text-cmd-input::placeholder { color: var(--muted); }
+.text-cmd-input:focus {
+border-color: var(--accent);
+box-shadow: 0 0 14px rgba(0, 229, 255, 0.22);
+}
+.btn-send {
+flex: 0 0 auto;
+min-height: 50px;
+padding: 0 18px;
+border: none;
+border-radius: 14px;
+background: linear-gradient(135deg, #00e5ff, #0099ff);
+color: #fff;
+font-size: 0.95rem;
+font-weight: 800;
+cursor: pointer;
+touch-action: manipulation;
+}
+.btn-send:active { transform: scale(0.95); }
 </style>
 </head>
 <body>
@@ -881,6 +918,11 @@ input[type="range"].delay-range::-webkit-slider-thumb { background: #00e676; }
 <div class="transcript-live placeholder" id="transcriptDisplay">Dites par exemple : « plus vite », « passe sur l'orgue », « coupe la batterie »…</div>
 <div class="cmd-feedback" id="cmdFeedback"></div>
 </div>
+
+<form class="text-cmd-form" id="textCmdForm" autocomplete="off">
+<input type="text" class="text-cmd-input" id="textCmdInput" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ou tapez une commande : « style house », « tempo 120 »…" aria-label="Commande écrite" />
+<button type="submit" class="btn-send" id="btnTextCmd">Envoyer</button>
+</form>
 
 <div class="chips-wrap" id="commandChips" aria-label="Exemples de commandes vocales">
 <button class="chip" data-cmd="plus vite">« plus vite »</button>
@@ -1895,6 +1937,25 @@ display.classList.remove("placeholder");
 display.textContent = `« ${cmd} »`;
 interpretFrenchCommand(cmd, new Set());
 });
+});
+
+// Commandes écrites (même interprète que la voix)
+document.getElementById("textCmdForm").addEventListener("submit", async (e) => {
+e.preventDefault();
+const input = document.getElementById("textCmdInput");
+const cmd = input.value.trim();
+if (!cmd) return;
+if (!state.started) await startStudioAudio();
+const display = document.getElementById("transcriptDisplay");
+display.classList.remove("placeholder");
+display.textContent = `⌨️ « ${cmd} »`;
+// Une commande écrite s'applique toujours, même répétée tout de suite
+Object.keys(lastActionTime).forEach((k) => delete lastActionTime[k]);
+const ok = interpretFrenchCommand(cmd, new Set());
+if (!ok) {
+showFeedback("Commande non reconnue. Essayez par exemple « plus vite », « mets les cordes » ou « tonalité en do ».", true);
+}
+input.value = "";
 });
 
 // ============================================================
